@@ -1,0 +1,418 @@
+# Build a Repository Intelligence Graph Explorer
+
+Act as a senior software architect, developer tooling engineer, and graph visualization specialist.
+
+I want you to build an interactive, repository-wide code intelligence visualization that represents the entire codebase as a network of connected dots (nodes) and relationships (edges).
+
+The primary objective is to help AI coding agents understand the repository's architecture, file relationships, execution paths, dependencies, isolated files, and potential dead ends before modifying code.
+
+This must be a functional application that analyzes the actual repository. Do not create a hardcoded demonstration graph.
+
+## 1. Core visualization
+
+Create a full-screen, dark-themed, interactive node graph.
+
+Visual language:
+- Every file is represented by a dot.
+- Every relationship between files is represented by a connecting line.
+- Related files should naturally form clusters.
+- Independent modules should form separate clusters.
+- Disconnected files should visibly stand apart.
+- The graph should use a force-directed layout.
+- Nodes should repel each other while connected nodes attract each other.
+- Avoid overlapping labels and excessive edge clutter.
+- Support smooth zooming, panning, dragging, and fit-to-screen.
+
+The visualization should resemble an interactive knowledge graph rather than a folder tree.
+
+## 2. Node classification
+
+Use distinct visual treatments for:
+
+- Application entry points
+- Core modules
+- Components
+- Services
+- Utilities
+- API routes
+- Database models
+- Configuration files
+- Test files
+- Potentially unused files
+- Orphaned files
+- Dynamically loaded modules
+- Unknown or unresolved dependencies
+
+Node size should represent importance or graph centrality, not simply file size.
+
+Use a consistent color system with a visible legend.
+
+## 3. Relationship detection
+
+Extract actual relationships from source code.
+
+Support these relationship types:
+
+- IMPORTS
+- EXPORTS
+- CALLS
+- RENDERS
+- READS
+- WRITES
+- API_REQUEST
+- DATABASE_ACCESS
+- CONFIGURES
+- TESTS
+- DYNAMIC_IMPORT
+
+Different relationships must have distinguishable edge styles or colors.
+
+Clicking an edge should explain:
+- Source file
+- Target file
+- Relationship type
+- Exact import, call, reference, or symbol
+- Source line number where available
+
+Never invent relationships simply because files exist in the same folder.
+
+## 4. Repository analysis engine
+
+Scan the actual repository recursively.
+
+Analyze:
+- File structure
+- Programming languages
+- Imports and exports
+- Function and class definitions
+- Function calls
+- Component relationships
+- API endpoints
+- Database models
+- Configuration references
+- Test coverage
+- Dynamic imports
+- Runtime entry points
+
+Ignore:
+- node_modules
+- .git
+- build outputs
+- dist
+- coverage
+- generated files
+- binary files
+- configured excluded directories
+
+Use language-aware static analysis.
+
+For JavaScript and TypeScript, use AST-based analysis and TypeScript compiler APIs where appropriate.
+
+For other languages, use Tree-sitter or suitable language-specific parsers.
+
+Do not rely exclusively on regex-based import detection.
+
+## 5. Dead-end and orphan detection
+
+Identify and classify:
+
+1. Completely disconnected files.
+2. Files without incoming references.
+3. Files without outgoing dependencies.
+4. Unused exports.
+5. Potentially unreachable modules.
+6. Circular dependencies.
+7. Dead-end execution paths.
+8. Deprecated modules.
+9. Unresolved imports.
+10. Files with no detected test coverage.
+
+IMPORTANT:
+Do not automatically classify a file as dead code merely because it has no incoming imports.
+
+Account for:
+- Framework-based routing
+- Dynamic imports
+- Reflection
+- Plugin registration
+- CLI entry points
+- Scheduled jobs
+- Event handlers
+- Dependency injection
+- Convention-based loading
+
+Every classification should include evidence and a confidence level.
+
+Never delete or modify files during analysis.
+
+## 6. Interactive graph functionality
+
+Implement the following interactions:
+
+### Node selection
+Click a node to open a detailed information panel.
+
+Display:
+- File path
+- File type
+- Purpose
+- Functions and classes
+- Incoming dependencies
+- Outgoing dependencies
+- Imported symbols
+- Exported symbols
+- Callers
+- References
+- Related tests
+- Potential issues
+
+### Dependency highlighting
+When a node is selected:
+- Highlight its direct dependencies.
+- Highlight its direct dependents.
+- Dim unrelated nodes.
+- Allow expanding the graph one or more relationship levels.
+
+### Path tracing
+Allow users to select two nodes and discover the dependency path between them.
+
+### Cluster exploration
+Group files by:
+- Feature
+- Directory
+- Architectural layer
+- Functional responsibility
+
+Clusters should be expandable and collapsible.
+
+### Search
+Provide global file and symbol search.
+
+Searching for a file should center the graph on that node and highlight its connections.
+
+### Filtering
+Provide filters for:
+- Node type
+- Relationship type
+- Directory
+- Feature
+- Orphaned files
+- Potentially unused files
+- Entry points
+- Circular dependencies
+
+### Impact analysis
+When a file is selected, show all directly and indirectly affected modules.
+
+Provide an explanation of why those modules are connected.
+
+## 7. Agent intelligence layer
+
+This is the most important part.
+
+The graph must not be merely a visualization for humans. It must produce structured repository knowledge that AI coding agents can consume.
+
+Generate a machine-readable knowledge base containing:
+
+- repository-manifest.json
+- file-index.json
+- dependency-graph.json
+- symbol-index.json
+- execution-flows.json
+- data-flows.json
+- feature-map.json
+- orphan-report.json
+- circular-dependencies.json
+- architecture-summary.md
+
+Each file record should contain:
+
+- Path
+- Purpose
+- Language
+- Symbols
+- Imports
+- Exports
+- Callers
+- Dependencies
+- Dependents
+- Related features
+- Entry-point status
+- Test references
+- Analysis confidence
+
+Create an agent-queryable interface.
+
+An agent should be able to ask:
+
+- Where does authentication start?
+- Which files implement payment processing?
+- What happens when this API is called?
+- Which database tables are involved?
+- What files depend on this service?
+- What could break if I modify this component?
+- Are there disconnected files?
+- Which files are potentially unused?
+- Which tests cover this feature?
+
+Return relevant graph subgraphs and supporting file references instead of the entire repository.
+
+Provide a machine-readable output format and a documented interface suitable for coding agents such as Antigravity, Claude Code, Cursor, and Codex.
+
+## 8. Execution and data flow visualization
+
+Add a separate view for tracing real application flows.
+
+Example:
+
+User Action
+    ↓
+Frontend Component
+    ↓
+Event Handler
+    ↓
+API Client
+    ↓
+Backend Route
+    ↓
+Controller
+    ↓
+Service
+    ↓
+Database
+
+These paths must be extracted from actual code relationships wherever possible.
+
+Distinguish statically verified paths from inferred or unresolved runtime behavior.
+
+## 9. Technical implementation
+
+Choose a maintainable architecture.
+
+Suggested technologies:
+- React + TypeScript
+- Cytoscape.js or another suitable graph visualization library
+- Tree-sitter for multi-language parsing
+- TypeScript Compiler API for TypeScript/JavaScript analysis
+- Graph data model for relationships
+- Local-first repository scanning
+
+Keep the graph visualization separate from the static-analysis engine.
+
+Use incremental indexing where possible so that changes to a few files do not require scanning the entire repository again.
+
+Do not introduce unnecessary external infrastructure.
+
+## 10. UI layout
+
+Build a professional developer-tool interface.
+
+Main layout:
+
+TOP BAR:
+- Repository name
+- Branch
+- Last indexed timestamp
+- File count
+- Node count
+- Relationship count
+- Re-index button
+
+LEFT SIDEBAR:
+- Repository explorer
+- Search
+- Filters
+- Node categories
+- Feature clusters
+
+CENTER:
+- Full-screen interactive node graph
+- Zoom controls
+- Fit-to-screen
+- Relationship legend
+- Selected-node highlighting
+
+RIGHT SIDEBAR:
+- Selected file information
+- Incoming connections
+- Outgoing connections
+- Symbol information
+- Impact analysis
+- Potential issues
+
+BOTTOM PANEL:
+- Analysis findings
+- Orphan reports
+- Circular dependencies
+- Unresolved references
+- Indexing logs
+
+## 11. Performance requirements
+
+The application should support large repositories.
+
+Implement:
+- Lazy graph expansion
+- Virtualized file lists
+- Incremental indexing
+- Graph filtering
+- Efficient layout calculations
+- Search indexing
+- Graph clustering
+- Background analysis where appropriate
+
+Do not render every possible relationship at maximum detail simultaneously.
+
+Provide progressive graph expansion.
+
+## 12. Accuracy requirements
+
+These are strict requirements:
+
+- Analyze the actual repository.
+- Never fabricate nodes or edges.
+- Preserve exact file paths.
+- Provide evidence for classifications.
+- Distinguish static relationships from inferred runtime relationships.
+- Do not mistake isolated files for dead code without sufficient evidence.
+- Do not modify application source files.
+- Do not delete files.
+- Do not generate misleading placeholder architecture diagrams.
+
+## 13. Implementation workflow
+
+Work in these phases:
+
+Phase 1: Inspect the repository and identify its languages, frameworks, entry points, and existing architecture.
+
+Phase 2: Design the repository graph schema and static-analysis engine.
+
+Phase 3: Implement repository scanning and relationship extraction.
+
+Phase 4: Implement orphan detection, dependency analysis, and confidence scoring.
+
+Phase 5: Build the interactive graph interface.
+
+Phase 6: Add node inspection, path tracing, filters, search, and impact analysis.
+
+Phase 7: Generate agent-readable knowledge files and query interfaces.
+
+Phase 8: Test against the actual repository and validate graph accuracy.
+
+Do not stop after producing a UI mockup.
+
+Deliver a working repository intelligence system that analyzes the real codebase.
+
+Before implementation, inspect the existing project and adapt the solution to its architecture. Preserve existing application functionality and avoid unnecessary rewrites.
+
+At completion, report:
+- What was implemented
+- Languages and files analyzed
+- Number of nodes and edges extracted
+- Relationship types detected
+- Potential orphaned files
+- Unresolved dependencies
+- Known analysis limitations
+- How coding agents can consume the generated knowledge base.
+
+**Final objective: A coding agent should be able to understand how the entire repository is connected, navigate from any file to its dependencies, trace feature execution, identify potential dead ends, and assess change impact without manually reading the entire codebase.**
